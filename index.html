@@ -1,0 +1,2577 @@
+#Calculation 
+html_complete_v2 = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STALZONE Builder - Конструктор Сборок</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .nav-link {
+            color: #808080;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ffffff, #808080);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+
+        /* ===== GLASS PANEL ===== */
+        .glass-panel {
+            background: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* ===== SECTIONS ===== */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #ffffff 0%, #b0b0b0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== FILTERS ===== */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input,
+        .filter-select {
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.8);
+            color: #e0e0e0;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-select {
+            cursor: pointer;
+        }
+
+        /* ===== ARTIFACTS GRID ===== */
+        .artifacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .artifact-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .artifact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .artifact-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .artifact-card:hover::before {
+            opacity: 1;
+        }
+
+        .artifact-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .artifact-rarity {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .rarity-common { background: rgba(128, 128, 128, 0.3); color: #c0c0c0; }
+        .rarity-uncommon { background: rgba(100, 150, 100, 0.3); color: #90ee90; }
+        .rarity-rare { background: rgba(100, 100, 200, 0.3); color: #87ceeb; }
+        .rarity-epic { background: rgba(150, 100, 200, 0.3); color: #dda0dd; }
+        .rarity-legendary { background: rgba(200, 150, 50, 0.3); color: #ffd700; }
+
+        .artifact-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .stat-label {
+            color: #808080;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .artifact-price {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #90ee90;
+        }
+
+        /* ===== CONTAINERS GRID ===== */
+        .containers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .container-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .container-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .container-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        /* ===== MEDS GRID ===== */
+        .meds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .med-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .med-card:hover {
+            transform: scale(1.02);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .med-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .med-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            background: rgba(100, 150, 200, 0.2);
+            color: #87ceeb;
+            margin-bottom: 10px;
+        }
+
+        /* ===== BUILDER LAYOUT ===== */
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .builder-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .builder-panel h3,
+        .results-panel h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .build-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.8);
+            color: #e0e0e0;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .artifact-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .slot-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .slot-select {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.8);
+            color: #e0e0e0;
+        }
+
+        .enchant-slider {
+            width: 100%;
+            margin: 15px 0;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .enchant-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff, #808080);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .enchant-value {
+            display: block;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 10px;
+        }
+
+        /* ===== STATS DISPLAY ===== */
+        .stats-display {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: rgba(20, 20, 20, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            color: #808080;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* ===== PRICE BREAKDOWN ===== */
+        .price-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: rgba(20, 20, 20, 0.5);
+            border-radius: 10px;
+        }
+
+        .price-item.total {
+            background: rgba(100, 150, 100, 0.2);
+            border: 1px solid rgba(100, 150, 100, 0.3);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary,
+        .btn-secondary {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 100%);
+            color: #0a0a0a;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            max-width: 600px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2rem;
+            color: #808080;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #ffffff;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .nav {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .artifacts-grid,
+            .containers-grid,
+            .meds-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(20, 20, 20, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">⚡ STALZONE BUILDER</h1>
+            <nav class="nav">
+                <a href="#artifacts" class="nav-link active">Артефакты</a>
+                <a href="#containers" class="nav-link">Контейнеры</a>
+                <a href="#meds" class="nav-link">Медикаменты</a>
+                <a href="#build" class="nav-link">Сборка</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Артефакты Section -->
+            <section id="artifacts" class="section active">
+                <h2 class="section-title">🔮 База Артефактов</h2>
+                
+                <!-- Фильтры -->
+                <div class="filters glass-panel">
+                    <input type="text" id="artifactSearch" placeholder="Поиск артефакта..." class="search-input">
+                    
+                    <select id="rarityFilter" class="filter-select">
+                        <option value="all">Все редкости</option>
+                        <option value="common">Обычный</option>
+                        <option value="uncommon">Необычный</option>
+                        <option value="rare">Редкий</option>
+                        <option value="epic">Эпический</option>
+                        <option value="legendary">Легендарный</option>
+                    </select>
+                    
+                    <select id="typeFilter" class="filter-select">
+                        <option value="all">Все типы</option>
+                        <option value="gravitational">Гравитационные</option>
+                        <option value="electrophysical">Электрофизические</option>
+                        <option value="chemical">Химические</option>
+                        <option value="thermal">Термальные</option>
+                    </select>
+                    
+                    <select id="sortFilter" class="filter-select">
+                        <option value="default">Сортировка</option>
+                        <option value="price-asc">Цена: сначала дешевле</option>
+                        <option value="price-desc">Цена: сначала дороже</option>
+                        <option value="name-asc">Название: А-Я</option>
+                        <option value="name-desc">Название: Я-А</option>
+                    </select>
+                </div>
+
+                <!-- Список артефактов -->
+                <div id="artifactsList" class="artifacts-grid"></div>
+            </section>
+
+            <!-- Контейнеры Section -->
+            <section id="containers" class="section">
+                <h2 class="section-title">📦 Контейнеры для Артефактов</h2>
+                <div id="containersList" class="containers-grid"></div>
+            </section>
+
+            <!-- Медикаменты Section -->
+            <section id="meds" class="section">
+                <h2 class="section-title">💊 Медикаменты и Бафы</h2>
+                
+                <div class="filters glass-panel">
+                    <select id="medTypeFilter" class="filter-select">
+                        <option value="all">Все типы</option>
+                        <option value="healing">Лечение</option>
+                        <option value="buff">Бафы</option>
+                        <option value="protection">Защита</option>
+                    </select>
+                </div>
+                
+                <div id="medsList" class="meds-grid"></div>
+            </section>
+
+            <!-- Сборка Section -->
+            <section id="build" class="section">
+                <h2 class="section-title">🛠️ Конструктор Сборки</h2>
+                
+                <div class="builder-layout">
+                    <!-- Левая панель - Выбор компонентов -->
+                    <div class="builder-panel glass-panel">
+                        <h3>Выбор контейнера</h3>
+                        <select id="buildContainer" class="build-select">
+                            <option value="">Выберите контейнер...</option>
+                        </select>
+                        
+                        <h3>Добавить артефакты</h3>
+                        <div id="buildArtifactsSlots" class="artifact-slots"></div>
+                        
+                        <h3>Уровень заточки</h3>
+                        <input type="range" id="enchantLevel" min="0" max="15" value="0" class="enchant-slider">
+                        <span id="enchantValue" class="enchant-value">+0</span>
+                        
+                        <h3>Медикаменты в сборку</h3>
+                        <div id="buildMeds" class="build-meds-list"></div>
+                    </div>
+
+                    <!-- Правая панель - Результаты -->
+                    <div class="results-panel glass-panel">
+                        <h3>📊 Характеристики сборки</h3>
+                        <div id="statsDisplay" class="stats-display">
+                            <div class="stat-item">
+                                <span class="stat-label">Защита:</span>
+                                <span class="stat-value" id="totalProtection">0%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Пулезащита:</span>
+                                <span class="stat-value" id="totalBulletproof">0%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Скорость:</span>
+                                <span class="stat-value" id="totalSpeed">0%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Вес:</span>
+                                <span class="stat-value" id="totalWeight">0 кг</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Приведённое здоровье:</span>
+                                <span class="stat-value" id="totalEffectiveHealth">100%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Выносливость:</span>
+                                <span class="stat-value" id="totalStamina">0%</span>
+                            </div>
+                        </div>
+
+                        <h3>💰 Оценка стоимости</h3>
+                        <div class="price-breakdown">
+                            <div class="price-item">
+                                <span>Артефакты:</span>
+                                <span id="artifactsPrice">0 ₽</span>
+                            </div>
+                            <div class="price-item">
+                                <span>Заточка:</span>
+                                <span id="enchantPrice">0 ₽</span>
+                            </div>
+                            <div class="price-item">
+                                <span>Контейнер:</span>
+                                <span id="containerPrice">0 ₽</span>
+                            </div>
+                            <div class="price-item total">
+                                <span>ИТОГО:</span>
+                                <span id="totalPrice">0 ₽</span>
+                            </div>
+                        </div>
+
+                        <button id="saveBuild" class="btn-primary">💾 Сохранить сборку</button>
+                        <button id="exportBuild" class="btn-secondary">📤 Экспорт</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Модальное окно артефакта -->
+    <div id="artifactModal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-modal">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== БАЗА ДАННЫХ АРТЕФАКТОВ =====
+        const artifactsDB = [
+            { id: 'atom', name: 'Атом', type: 'gravitational', rarity: 'rare', stats: { protection: 15, bulletproof: 8, speed: -3, weight: 0.5, effectiveHealth: 12, stamina: 0 }, price: 45000, description: 'Гравитационный артефакт с высокой защитой' },
+            { id: 'vortex', name: 'Вихрь', type: 'gravitational', rarity: 'epic', stats: { protection: 25, bulletproof: 12, speed: -5, weight: 0.8, effectiveHealth: 18, stamina: 2 }, price: 120000, description: 'Мощный гравитационный артефакт' },
+            { id: 'comb', name: 'Гребешок', type: 'gravitational', rarity: 'uncommon', stats: { protection: 8, bulletproof: 4, speed: -1, weight: 0.3, effectiveHealth: 6, stamina: 0 }, price: 18000, description: 'Базовый гравитационный артефакт' },
+            { id: 'mirror', name: 'Зеркало', type: 'gravitational', rarity: 'legendary', stats: { protection: 35, bulletproof: 18, speed: -7, weight: 1.2, effectiveHealth: 28, stamina: 5 }, price: 350000, description: 'Легендарный гравитационный артефакт' },
+            { id: 'dumbbell', name: 'Гантель', type: 'gravitational', rarity: 'common', stats: { protection: 5, bulletproof: 2, speed: -1, weight: 0.2, effectiveHealth: 4, stamina: 0 }, price: 8000, description: 'Простой гравитационный артефакт' },
+            { id: 'helium', name: 'Гелий', type: 'gravitational', rarity: 'rare', stats: { protection: 12, bulletproof: 6, speed: -2, weight: 0.1, effectiveHealth: 10, stamina: 1 }, price: 38000, description: 'Лёгкий гравитационный артефакт' },
+            { id: 'weight', name: 'Гиря', type: 'gravitational', rarity: 'uncommon', stats: { protection: 10, bulletproof: 5, speed: -2, weight: 0.6, effectiveHealth: 8, stamina: 0 }, price: 22000, description: 'Тяжёлый гравитационный артефакт' },
+            { id: 'gravi', name: 'Грави', type: 'gravitational', rarity: 'epic', stats: { protection: 22, bulletproof: 11, speed: -4, weight: 0.7, effectiveHealth: 16, stamina: 3 }, price: 95000, description: 'Усиленный гравитационный артефакт' },
+            { id: 'battery', name: 'Батарейка', type: 'electrophysical', rarity: 'common', stats: { protection: 3, bulletproof: 1, speed: 0, weight: 0.1, effectiveHealth: 2, stamina: 1 }, price: 6000, description: 'Базовый электроартефакт' },
+            { id: 'spark', name: 'Искра', type: 'electrophysical', rarity: 'uncommon', stats: { protection: 6, bulletproof: 3, speed: 0, weight: 0.2, effectiveHealth: 4, stamina: 2 }, price: 15000, description: 'Электрический артефакт' },
+            { id: 'coil', name: 'Катушка Тесла', type: 'electrophysical', rarity: 'rare', stats: { protection: 10, bulletproof: 5, speed: 0, weight: 0.4, effectiveHealth: 8, stamina: 3 }, price: 42000, description: 'Мощная катушка' },
+            { id: 'transformer', name: 'Трансформатор', type: 'electrophysical', rarity: 'epic', stats: { protection: 18, bulletproof: 9, speed: 0, weight: 0.6, effectiveHealth: 14, stamina: 5 }, price: 88000, description: 'Высоковольтный трансформатор' },
+            { id: 'lighter', name: 'Зажигалка', type: 'electrophysical', rarity: 'common', stats: { protection: 4, bulletproof: 2, speed: 0, weight: 0.1, effectiveHealth: 3, stamina: 1 }, price: 7000, description: 'Маленький электроартефакт' },
+            { id: 'magnet', name: 'Магнит', type: 'electrophysical', rarity: 'rare', stats: { protection: 11, bulletproof: 6, speed: 0, weight: 0.3, effectiveHealth: 9, stamina: 2 }, price: 40000, description: 'Сильный магнит' },
+            { id: 'discharge', name: 'Разряд', type: 'electrophysical', rarity: 'uncommon', stats: { protection: 7, bulletproof: 3, speed: 0, weight: 0.2, effectiveHealth: 5, stamina: 2 }, price: 16000, description: 'Электрический разряд' },
+            { id: 'electric_ball', name: 'Электрический шар', type: 'electrophysical', rarity: 'legendary', stats: { protection: 28, bulletproof: 14, speed: 0, weight: 0.5, effectiveHealth: 22, stamina: 8 }, price: 280000, description: 'Легендарный электрический артефакт' },
+            { id: 'jelly', name: 'Желчь', type: 'chemical', rarity: 'common', stats: { protection: 2, bulletproof: 1, speed: 0, weight: 0.1, effectiveHealth: 3, stamina: 0 }, price: 5000, description: 'Базовый химический артефакт' },
+            { id: 'swamp_rot', name: 'Болотный гнилец', type: 'chemical', rarity: 'uncommon', stats: { protection: 5, bulletproof: 2, speed: 0, weight: 0.2, effectiveHealth: 5, stamina: 0 }, price: 12000, description: 'Химический артефакт из болот' },
+            { id: 'medusa', name: 'Медуза', type: 'chemical', rarity: 'rare', stats: { protection: 9, bulletproof: 4, speed: 0, weight: 0.3, effectiveHealth: 8, stamina: 0 }, price: 35000, description: 'Полезная медуза' },
+            { id: 'proto_medusa', name: 'Протомедуза', type: 'chemical', rarity: 'epic', stats: { protection: 16, bulletproof: 8, speed: 0, weight: 0.5, effectiveHealth: 14, stamina: 0 }, price: 75000, description: 'Усиленная медуза' },
+            { id: 'dark_medusa', name: 'Тёмная медуза', type: 'chemical', rarity: 'legendary', stats: { protection: 24, bulletproof: 12, speed: 0, weight: 0.7, effectiveHealth: 20, stamina: 0 }, price: 220000, description: 'Легендарная тёмная медуза' },
+            { id: 'crystal', name: 'Красный кристалл', type: 'chemical', rarity: 'rare', stats: { protection: 8, bulletproof: 4, speed: 0, weight: 0.3, effectiveHealth: 7, stamina: 0 }, price: 32000, description: 'Красивый кристалл' },
+            { id: 'acid_crystal', name: 'Кислотный кристалл', type: 'chemical', rarity: 'epic', stats: { protection: 14, bulletproof: 7, speed: 0, weight: 0.4, effectiveHealth: 12, stamina: 0 }, price: 68000, description: 'Опасный кислотный кристалл' },
+            { id: 'dark_crystal', name: 'Тёмный кристалл', type: 'chemical', rarity: 'legendary', stats: { protection: 20, bulletproof: 10, speed: 0, weight: 0.6, effectiveHealth: 18, stamina: 0 }, price: 190000, description: 'Загадочный тёмный кристалл' },
+            { id: 'firebird', name: 'Жар-птица', type: 'thermal', rarity: 'epic', stats: { protection: 20, bulletproof: 10, speed: 3, weight: 0.4, effectiveHealth: 15, stamina: 0 }, price: 92000, description: 'Горячий артефакт' },
+            { id: 'eye_of_storm', name: 'Глаз бури', type: 'thermal', rarity: 'rare', stats: { protection: 13, bulletproof: 6, speed: 2, weight: 0.3, effectiveHealth: 10, stamina: 0 }, price: 44000, description: 'Артефакт из центра бури' },
+            { id: 'sun', name: 'Солнце', type: 'thermal', rarity: 'legendary', stats: { protection: 30, bulletproof: 15, speed: 5, weight: 0.8, effectiveHealth: 25, stamina: 0 }, price: 310000, description: 'Яркое солнце' },
+            { id: 'fahrenheit', name: 'Фаренгейт', type: 'thermal', rarity: 'uncommon', stats: { protection: 7, bulletproof: 3, speed: 1, weight: 0.2, effectiveHealth: 5, stamina: 0 }, price: 14000, description: 'Тепловой артефакт' },
+            { id: 'ice_hedgehog', name: 'Ледяной ежик', type: 'thermal', rarity: 'rare', stats: { protection: 11, bulletproof: 5, speed: 2, weight: 0.3, effectiveHealth: 9, stamina: 0 }, price: 39000, description: 'Холодный ёжик' },
+            { id: 'steel_hedgehog', name: 'Стальной ежик', type: 'thermal', rarity: 'uncommon', stats: { protection: 8, bulletproof: 4, speed: 1, weight: 0.4, effectiveHealth: 6, stamina: 0 }, price: 17000, description: 'Прочный ёжик' },
+            { id: 'hedgehog', name: 'Ёжик', type: 'thermal', rarity: 'common', stats: { protection: 4, bulletproof: 2, speed: 1, weight: 0.2, effectiveHealth: 3, stamina: 0 }, price: 9000, description: 'Обычный ёжик' },
+            { id: 'night_star', name: 'Ночная звезда', type: 'electrophysical', rarity: 'legendary', stats: { protection: 26, bulletproof: 13, speed: 0, weight: 0.4, effectiveHealth: 20, stamina: 6 }, price: 260000, description: 'Сияющая ночная звезда' },
+            { id: 'amber', name: 'Янтарник', type: 'chemical', rarity: 'rare', stats: { protection: 10, bulletproof: 5, speed: 0, weight: 0.2, effectiveHealth: 8, stamina: 0 }, price: 36000, description: 'Древний янтарь' },
+            { id: 'shell', name: 'Скорлупа', type: 'gravitational', rarity: 'uncommon', stats: { protection: 9, bulletproof: 5, speed: -1, weight: 0.3, effectiveHealth: 7, stamina: 0 }, price: 19000, description: 'Прочная скорлупа' },
+            { id: 'spiral', name: 'Спираль', type: 'electrophysical', rarity: 'rare', stats: { protection: 12, bulletproof: 6, speed: 0, weight: 0.3, effectiveHealth: 10, stamina: 3 }, price: 41000, description: 'Энергетическая спираль' },
+            { id: 'rose', name: 'Роза', type: 'chemical', rarity: 'epic', stats: { protection: 17, bulletproof: 8, speed: 0, weight: 0.4, effectiveHealth: 15, stamina: 0 }, price: 82000, description: 'Красивая роза' }
+        ];
+
+        // ===== БАЗА ДАННЫХ КОНТЕЙНЕРОВ =====
+        const containersDB = [
+            { id: 'kzs1', name: 'Контейнер «КЗС-1»', category: 'compact', rank: 'novice', slots: 2, efficiency: 85, protection: 75, bulletproof: 40, weight: 2.5, price: 15000 },
+            { id: 'kzs1u', name: 'Контейнер «КЗС-1у»', category: 'compact', rank: 'stalker', slots: 2, efficiency: 90, protection: 80, bulletproof: 45, weight: 2.3, price: 28000 },
+            { id: 'kzs2', name: 'Контейнер «КЗС-2»', category: 'compact', rank: 'novice', slots: 2, efficiency: 87, protection: 77, bulletproof: 42, weight: 2.6, price: 18000 },
+            { id: 'kzs2u', name: 'Контейнер «КЗС-2у»', category: 'compact', rank: 'stalker', slots: 2, efficiency: 92, protection: 82, bulletproof: 47, weight: 2.4, price: 32000 },
+            { id: 'kzsm', name: 'Контейнер «КЗС-М»', category: 'compact', rank: 'veteran', slots: 3, efficiency: 95, protection: 85, bulletproof: 50, weight: 2.8, price: 55000 },
+            { id: 'kzsmu', name: 'Контейнер «КЗС-МУ»', category: 'compact', rank: 'master', slots: 3, efficiency: 98, protection: 88, bulletproof: 52, weight: 2.6, price: 85000 },
+            { id: 'ksm', name: 'Контейнер «КСМ»', category: 'compact', rank: 'veteran', slots: 3, efficiency: 94, protection: 84, bulletproof: 49, weight: 2.7, price: 52000 },
+            { id: 'cocoon', name: 'Контейнер «Кокон»', category: 'standard', rank: 'stalker', slots: 3, efficiency: 100, protection: 89.5, bulletproof: 55, weight: 3.2, price: 45000 },
+            { id: 'cocoon_u', name: 'Контейнер «Кокон-У»', category: 'standard', rank: 'veteran', slots: 3, efficiency: 105, protection: 92, bulletproof: 58, weight: 3.0, price: 72000 },
+            { id: 'sota', name: 'Контейнер «Сота»', category: 'standard', rank: 'stalker', slots: 4, efficiency: 95, protection: 85, bulletproof: 52, weight: 3.5, price: 48000 },
+            { id: 'fridge', name: 'Контейнер «Холодильник»', category: 'standard', rank: 'veteran', slots: 4, efficiency: 100, protection: 88, bulletproof: 55, weight: 3.8, price: 68000 },
+            { id: 'hunter', name: 'Контейнер «Добытчик»', category: 'standard', rank: 'master', slots: 4, efficiency: 108, protection: 90, bulletproof: 57, weight: 3.6, price: 95000 },
+            { id: 'sota_u', name: 'Контейнер «Сота-У»', category: 'standard', rank: 'veteran', slots: 4, efficiency: 102, protection: 87, bulletproof: 54, weight: 3.4, price: 75000 },
+            { id: 'hive', name: 'Контейнер «Улей»', category: 'standard', rank: 'master', slots: 5, efficiency: 110, protection: 92, bulletproof: 60, weight: 4.0, price: 120000 },
+            { id: 'apiary', name: 'Контейнер «Пасека»', category: 'standard', rank: 'legendary', slots: 5, efficiency: 115, protection: 95, bulletproof: 63, weight: 3.8, price: 180000 },
+            { id: 'den4', name: 'Контейнер «Берлога-4»', category: 'spacious', rank: 'stalker', slots: 4, efficiency: 90, protection: 82, bulletproof: 50, weight: 4.2, price: 42000 },
+            { id: 'den4u', name: 'Контейнер «Берлога-4у»', category: 'spacious', rank: 'veteran', slots: 4, efficiency: 95, protection: 86, bulletproof: 53, weight: 4.0, price: 65000 },
+            { id: 'den5', name: 'Контейнер «Берлога-5»', category: 'spacious', rank: 'veteran', slots: 5, efficiency: 92, protection: 84, bulletproof: 52, weight: 4.5, price: 78000 },
+            { id: 'holodok', name: 'Контейнер «Холодок»', category: 'spacious', rank: 'master', slots: 5, efficiency: 98, protection: 88, bulletproof: 56, weight: 4.3, price: 105000 },
+            { id: 'kolotun', name: 'Контейнер «Колотун»', category: 'spacious', rank: 'master', slots: 5, efficiency: 96, protection: 87, bulletproof: 55, weight: 4.4, price: 98000 },
+            { id: 'den5u', name: 'Контейнер «Берлога-5У»', category: 'spacious', rank: 'master', slots: 5, efficiency: 100, protection: 90, bulletproof: 58, weight: 4.2, price: 115000 },
+            { id: 'den6', name: 'Контейнер «Берлога-6»', category: 'spacious', rank: 'master', slots: 6, efficiency: 94, protection: 86, bulletproof: 54, weight: 4.8, price: 135000 },
+            { id: 'artic_safe', name: 'ZIVCAS ArticSafe-6', category: 'spacious', rank: 'legendary', slots: 6, efficiency: 105, protection: 92, bulletproof: 62, weight: 4.5, price: 195000 },
+            { id: 'overton', name: 'Контейнер «Овертон»', category: 'spacious', rank: 'legendary', slots: 6, efficiency: 110, protection: 94, bulletproof: 64, weight: 4.6, price: 210000 },
+            { id: 'dubak', name: 'Контейнер «Дубак»', category: 'spacious', rank: 'master', slots: 6, efficiency: 97, protection: 89, bulletproof: 57, weight: 4.7, price: 125000 },
+            { id: 'krab6', name: 'Контейнер «КРАБ-6»', category: 'spacious', rank: 'master', slots: 6, efficiency: 99, protection: 91, bulletproof: 59, weight: 4.5, price: 142000 },
+            { id: 'den6u', name: 'Контейнер «Берлога-6у»', category: 'spacious', rank: 'legendary', slots: 6, efficiency: 102, protection: 93, bulletproof: 61, weight: 4.4, price: 165000 },
+            { id: 'bidon', name: 'Контейнер «Бидон»', category: 'bulky', rank: 'stalker', slots: 5, efficiency: 75, protection: 70, bulletproof: 45, weight: 5.5, price: 35000 },
+            { id: 'bidon_u', name: 'Контейнер «Бидон-У»', category: 'bulky', rank: 'veteran', slots: 5, efficiency: 80, protection: 75, bulletproof: 48, weight: 5.2, price: 58000 },
+            { id: 'kega', name: 'Контейнер «Кега»', category: 'bulky', rank: 'veteran', slots: 6, efficiency: 78, protection: 73, bulletproof: 47, weight: 5.8, price: 62000 },
+            { id: 'kega_ue', name: 'Контейнер «Кега-УЭ»', category: 'bulky', rank: 'master', slots: 6, efficiency: 85, protection: 78, bulletproof: 50, weight: 5.5, price: 88000 },
+            { id: 'bochonok', name: 'Контейнер «Бочонок»', category: 'bulky', rank: 'master', slots: 7, efficiency: 82, protection: 76, bulletproof: 49, weight: 6.2, price: 105000 },
+            { id: 'vyazanka', name: 'Контейнер «Вязанка»', category: 'bulky', rank: 'legendary', slots: 7, efficiency: 88, protection: 80, bulletproof: 52, weight: 6.0, price: 155000 },
+            { id: 'iu2', name: 'Контейнер «ИУ-2»', category: 'special', rank: 'legendary', slots: 4, efficiency: 126, protection: 96, bulletproof: 65, weight: 3.5, price: 250000 },
+            { id: 'faraday', name: 'Контейнер «Фарадей»', category: 'special', rank: 'legendary', slots: 5, efficiency: 126, protection: 98, bulletproof: 68, weight: 3.8, price: 280000 }
+        ];
+
+        // ===== БАЗА ДАННЫХ МЕДИКАМЕНТОВ =====
+        const medsDB = [
+            { id: 'bandage', name: 'Бинт', type: 'healing', effect: 'Восстанавливает 30 HP', duration: 0, price: 500 },
+            { id: 'first_aid', name: 'Аптечка первой помощи', type: 'healing', effect: 'Восстанавливает 60 HP', duration: 0, price: 1200 },
+            { id: 'medkit', name: 'Медкомплект', type: 'healing', effect: 'Восстанавливает 100 HP', duration: 0, price: 2500 },
+            { id: 'surgical_kit', name: 'Хирургический набор', type: 'healing', effect: 'Восстанавливает 150 HP', duration: 0, price: 4500 },
+            { id: 'tourniquet', name: 'Жгут', type: 'protection', effect: 'Останавливает кровотечение', duration: 300, price: 800 },
+            { id: 'hemostat', name: 'Кровоостанавливающее', type: 'protection', effect: 'Предотвращает кровотечение на 5 мин', duration: 300, price: 1500 },
+            { id: 'antirad', name: 'Антирад', type: 'protection', effect: 'Снимает радиацию', duration: 0, price: 1000 },
+            { id: 'rad_protect', name: 'Защита от радиации', type: 'protection', effect: 'Защита от радиации на 10 мин', duration: 600, price: 3000 },
+            { id: 'psi_block', name: 'Блокатор пси', type: 'protection', effect: 'Защита от пси-излучения на 8 мин', duration: 480, price: 2800 },
+            { id: 'psi_cure', name: 'Лекарство от пси', type: 'healing', effect: 'Снимает пси-воздействие', duration: 0, price: 1800 },
+            { id: 'energy_drink', name: 'Энергетик', type: 'buff', effect: '+20% выносливости на 5 мин', duration: 300, statBonus: { stamina: 20 }, price: 1500 },
+            { id: 'stimulant', name: 'Стимулятор', type: 'buff', effect: '+35% выносливости на 8 мин', duration: 480, statBonus: { stamina: 35 }, price: 3500 },
+            { id: 'strength_potion', name: 'Зелье силы', type: 'buff', effect: '+25% урона на 6 мин', duration: 360, statBonus: { damage: 25 }, price: 4000 },
+            { id: 'berserk', name: 'Берсерк', type: 'buff', effect: '+50% урона на 3 мин', duration: 180, statBonus: { damage: 50 }, price: 7500 },
+            { id: 'speed_booster', name: 'Ускоритель', type: 'buff', effect: '+30% скорости на 5 мин', duration: 300, statBonus: { speed: 30 }, price: 3200 },
+            { id: 'adrenaline', name: 'Адреналин', type: 'buff', effect: '+45% скорости на 4 мин', duration: 240, statBonus: { speed: 45 }, price: 5500 },
+            { id: 'bio_protection', name: 'Защита от биозаражения', type: 'protection', effect: 'Защита от биоугроз на 10 мин', duration: 600, price: 2200 },
+            { id: 'temp_resist', name: 'Сопротивление температуре', type: 'protection', effect: 'Защита от экстремальных температур на 8 мин', duration: 480, price: 2600 },
+            { id: 'cold_resist', name: 'Сопротивление холоду', type: 'protection', effect: 'Защита от холода на 10 мин', duration: 600, price: 2400 },
+            { id: 'mega_buff', name: 'Мега-усилитель', type: 'buff', effect: '+40% ко всем характеристикам на 5 мин', duration: 300, statBonus: { stamina: 40, speed: 40, damage: 40, health: 40 }, price: 12000 },
+            { id: 'god_mode', name: 'Режим бога', type: 'buff', effect: '+60% ко всем характеристикам на 3 мин', duration: 180, statBonus: { stamina: 60, speed: 60, damage: 60, health: 60 }, price: 18000 }
+        ];
+
+        const rarityNames = { common: 'Обычный', uncommon: 'Необычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+        const typeNames = { gravitational: 'Гравитационный', electrophysical: 'Электрофизический', chemical: 'Химический', thermal: 'Термальный' };
+
+        // ===== ОСНОВНОЕ ПРИЛОЖЕНИЕ =====
+        class StalzoneBuilder {
+            constructor() {
+                this.currentSection = 'artifacts';
+                this.selectedContainer = null;
+                this.selectedArtifacts = [];
+                this.enchantLevel = 0;
+                this.selectedMeds = [];
+                this.init();
+            }
+            
+            init() {
+                this.setupNavigation();
+                this.renderArtifacts();
+                this.renderContainers();
+                this.renderMeds();
+                this.setupFilters();
+                this.setupBuilder();
+                this.setupModal();
+            }
+            
+            setupNavigation() {
+                const navLinks = document.querySelectorAll('.nav-link');
+                const sections = document.querySelectorAll('.section');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                        sections.forEach(s => s.classList.remove('active'));
+                        const targetId = link.getAttribute('href').substring(1);
+                        document.getElementById(targetId).classList.add('active');
+                        this.currentSection = targetId;
+                    });
+                });
+            }
+            
+            renderArtifacts(filteredArtifacts = artifactsDB) {
+                const container = document.getElementById('artifactsList');
+                container.innerHTML = '';
+                filteredArtifacts.forEach(artifact => {
+                    const card = this.createArtifactCard(artifact);
+                    container.appendChild(card);
+                });
+            }
+            
+            createArtifactCard(artifact) {
+                const card = document.createElement('div');
+                card.className = 'artifact-card glass-panel';
+                card.onclick = () => this.showArtifactDetails(artifact);
+                card.innerHTML = `
+                    <div class="artifact-name">${artifact.name}</div>
+                    <span class="artifact-rarity rarity-${artifact.rarity}">${rarityNames[artifact.rarity]}</span>
+                    <div style="color: #808080; font-size: 0.9rem; margin-bottom: 10px;">${typeNames[artifact.type]}</div>
+                    <div class="artifact-stats">
+                        <div class="stat-row"><span class="stat-label">Защита:</span><span class="stat-value">${artifact.stats.protection > 0 ? '+' : ''}${artifact.stats.protection}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Пулезащита:</span><span class="stat-value">${artifact.stats.bulletproof > 0 ? '+' : ''}${artifact.stats.bulletproof}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Скорость:</span><span class="stat-value">${artifact.stats.speed > 0 ? '+' : ''}${artifact.stats.speed}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Вес:</span><span class="stat-value">${artifact.stats.weight} кг</span></div>
+                        <div class="stat-row"><span class="stat-label">Прив. здоровье:</span><span class="stat-value">+${artifact.stats.effectiveHealth}%</span></div>
+                        ${artifact.stats.stamina !== 0 ? `<div class="stat-row"><span class="stat-label">Выносливость:</span><span class="stat-value">${artifact.stats.stamina > 0 ? '+' : ''}${artifact.stats.stamina}%</span></div>` : ''}
+                    </div>
+                    <div class="artifact-price">${artifact.price.toLocaleString()} ₽</div>
+                `;
+                return card;
+            }
+            
+            renderContainers() {
+                const container = document.getElementById('containersList');
+                containersDB.forEach(cont => {
+                    const card = document.createElement('div');
+                    card.className = 'container-card glass-panel';
+                    card.innerHTML = `
+                        <div class="container-name">${cont.name}</div>
+                        <div style="color: #808080; font-size: 0.9rem;">Категория: ${this.getCategoryName(cont.category)}</div>
+                        <div class="container-info">
+                            <div class="stat-row"><span class="stat-label">Слоты:</span><span class="stat-value">${cont.slots}</span></div>
+                            <div class="stat-row"><span class="stat-label">Эффективность:</span><span class="stat-value">${cont.efficiency}%</span></div>
+                            <div class="stat-row"><span class="stat-label">Защита:</span><span class="stat-value">${cont.protection}%</span></div>
+                            <div class="stat-row"><span class="stat-label">Пулезащита:</span><span class="stat-value">${cont.bulletproof}%</span></div>
+                            <div class="stat-row"><span class="stat-label">Вес:</span><span class="stat-value">${cont.weight} кг</span></div>
+                            <div class="artifact-price">${cont.price.toLocaleString()} ₽</div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            
+            getCategoryName(category) {
+                const names = { compact: 'Компактный', standard: 'Стандартный', spacious: 'Вместительный', bulky: 'Громоздкий', special: 'Особенный' };
+                return names[category] || category;
+            }
+            
+            renderMeds(filteredMeds = medsDB) {
+                const container = document.getElementById('medsList');
+                container.innerHTML = '';
+                filteredMeds.forEach(med => {
+                    const card = document.createElement('div');
+                    card.className = 'med-card glass-panel';
+                    card.innerHTML = `
+                        <div class="med-name">${med.name}</div>
+                        <span class="med-type">${this.getMedTypeName(med.type)}</span>
+                        <div style="margin-top: 10px; color: #b0b0b0; font-size: 0.95rem;">${med.effect}</div>
+                        ${med.duration > 0 ? `<div style="margin-top: 5px; color: #808080; font-size: 0.85rem;">Длительность: ${Math.floor(med.duration / 60)} мин</div>` : ''}
+                        <div class="artifact-price" style="margin-top: 10px;">${med.price.toLocaleString()} ₽</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            
+            getMedTypeName(type) {
+                const names = { healing: 'Лечение', buff: 'Бафф', protection: 'Защита' };
+                return names[type] || type;
+            }
+            
+            setupFilters() {
+                document.getElementById('artifactSearch').addEventListener('input', () => this.filterAndSortArtifacts());
+                document.getElementById('rarityFilter').addEventListener('change', () => this.filterAndSortArtifacts());
+                document.getElementById('typeFilter').addEventListener('change', () => this.filterAndSortArtifacts());
+                document.getElementById('sortFilter').addEventListener('change', () => this.filterAndSortArtifacts());
+                document.getElementById('medTypeFilter').addEventListener('change', () => this.filterMeds());
+            }
+            
+            filterAndSortArtifacts() {
+                const searchTerm = document.getElementById('artifactSearch').value.toLowerCase();
+                const rarityValue = document.getElementById('rarityFilter').value;
+                const typeValue = document.getElementById('typeFilter').value;
+                const sortValue = document.getElementById('sortFilter').value;
+                
+                let filtered = artifactsDB.filter(artifact => {
+                    const matchesSearch = artifact.name.toLowerCase().includes(searchTerm);
+                    const matchesRarity = rarityValue === 'all' || artifact.rarity === rarityValue;
+                    const matchesType = typeValue === 'all' || artifact.type === typeValue;
+                    return matchesSearch && matchesRarity && matchesType;
+                });
+                
+                // Сортировка
+                if (sortValue === 'price-asc') {
+                    filtered.sort((a, b) => a.price - b.price);
+                } else if (sortValue === 'price-desc') {
+                    filtered.sort((a, b) => b.price - a.price);
+                } else if (sortValue === 'name-asc') {
+                    filtered.sort((a, b) => a.name.localeCompare(b.name));
+                } else if (sortValue === 'name-desc') {
+                    filtered.sort((a, b) => b.name.localeCompare(a.name));
+                }
+                
+                this.renderArtifacts(filtered);
+            }
+            
+            filterMeds() {
+                const typeValue = document.getElementById('medTypeFilter').value;
+                let filtered = medsDB;
+                if (typeValue !== 'all') filtered = medsDB.filter(med => med.type === typeValue);
+                this.renderMeds(filtered);
+            }
+            
+            setupBuilder() {
+                const containerSelect = document.getElementById('buildContainer');
+                containersDB.forEach(cont => {
+                    const option = document.createElement('option');
+                    option.value = cont.id;
+                    option.textContent = `${cont.name} (${cont.slots} слота)`;
+                    containerSelect.appendChild(option);
+                });
+                containerSelect.addEventListener('change', (e) => {
+                    this.selectedContainer = containersDB.find(c => c.id === e.target.value);
+                    this.updateArtifactSlots();
+                    this.calculateBuild();
+                });
+                document.getElementById('enchantLevel').addEventListener('input', (e) => {
+                    this.enchantLevel = parseInt(e.target.value);
+                    document.getElementById('enchantValue').textContent = `+${this.enchantLevel}`;
+                    this.calculateBuild();
+                });
+                document.getElementById('saveBuild').addEventListener('click', () => this.saveBuild());
+                document.getElementById('exportBuild').addEventListener('click', () => this.exportBuild());
+            }
+            
+            updateArtifactSlots() {
+                const slotsContainer = document.getElementById('buildArtifactsSlots');
+                slotsContainer.innerHTML = '';
+                if (!this.selectedContainer) return;
+                for (let i = 0; i < this.selectedContainer.slots; i++) {
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = 'slot-item';
+                    const select = document.createElement('select');
+                    select.className = 'slot-select';
+                    select.dataset.slot = i;
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.textContent = 'Выберите артефакт...';
+                    select.appendChild(defaultOption);
+                    artifactsDB.forEach(artifact => {
+                        const option = document.createElement('option');
+                        option.value = artifact.id;
+                        option.textContent = artifact.name;
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', (e) => {
+                        const artifactId = e.target.value;
+                        this.selectedArtifacts[i] = artifactId ? artifactsDB.find(a => a.id === artifactId) : null;
+                        this.calculateBuild();
+                    });
+                    slotDiv.appendChild(select);
+                    slotsContainer.appendChild(slotDiv);
+                }
+                this.renderBuildMeds();
+            }
+            
+            renderBuildMeds() {
+                const medsContainer = document.getElementById('buildMeds');
+                medsContainer.innerHTML = '';
+                medsDB.forEach(med => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 5px; background: rgba(20, 20, 20, 0.5); border-radius: 10px; cursor: pointer; transition: all 0.3s ease;';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `med_${med.id}`;
+                    checkbox.style.cssText = 'width: 18px; height: 18px; cursor: pointer;';
+                    const label = document.createElement('label');
+                    label.htmlFor = `med_${med.id}`;
+                    label.textContent = `${med.name} - ${med.price.toLocaleString()} ₽`;
+                    label.style.cssText = 'flex: 1; cursor: pointer;';
+                    checkbox.addEventListener('change', () => {
+                        if (checkbox.checked) {
+                            this.selectedMeds.push(med);
+                        } else {
+                            this.selectedMeds = this.selectedMeds.filter(m => m.id !== med.id);
+                        }
+                        this.calculateBuild();
+                    });
+                    div.appendChild(checkbox);
+                    div.appendChild(label);
+                    medsContainer.appendChild(div);
+                });
+            }
+            
+            calculateBuild() {
+                if (!this.selectedContainer) {
+                    this.resetStats();
+                    return;
+                }
+                let totalProtection = this.selectedContainer.protection;
+                let totalBulletproof = this.selectedContainer.bulletproof;
+                let totalEfficiency = this.selectedContainer.efficiency;
+                let totalSpeed = 0, totalStamina = 0, totalEffectiveHealth = 100;
+                let totalWeight = this.selectedContainer.weight;
+                let artifactsPrice = 0;
+                
+                this.selectedArtifacts.forEach(artifact => {
+                    if (artifact) {
+                        totalProtection += artifact.stats.protection;
+                        totalBulletproof += artifact.stats.bulletproof;
+                        totalEfficiency += artifact.stats.efficiency;
+                        totalSpeed += artifact.stats.speed;
+                        totalStamina += artifact.stats.stamina;
+                        totalEffectiveHealth += artifact.stats.effectiveHealth;
+                        totalWeight += artifact.stats.weight;
+                        artifactsPrice += artifact.price;
+                    }
+                });
+                
+                const efficiencyMultiplier = totalEfficiency / 100;
+                totalProtection *= efficiencyMultiplier;
+                totalBulletproof *= efficiencyMultiplier;
+                totalSpeed *= efficiencyMultiplier;
+                totalStamina *= efficiencyMultiplier;
+                totalEffectiveHealth *= efficiencyMultiplier;
+                
+                const enchantBonus = this.enchantLevel * 2;
+                totalProtection += enchantBonus;
+                totalBulletproof += enchantBonus;
+                totalEfficiency += this.enchantLevel;
+                
+                this.selectedMeds.forEach(med => {
+                    if (med.statBonus) {
+                        if (med.statBonus.stamina) totalStamina += med.statBonus.stamina;
+                        if (med.statBonus.speed) totalSpeed += med.statBonus.speed;
+                        if (med.statBonus.health) totalEffectiveHealth += med.statBonus.health;
+                    }
+                });
+                
+                const enchantPrice = this.calculateEnchantPrice();
+                const containerPrice = this.selectedContainer.price;
+                const medsPrice = this.selectedMeds.reduce((sum, med) => sum + med.price, 0);
+                const totalPrice = artifactsPrice + enchantPrice + containerPrice + medsPrice;
+                
+                document.getElementById('totalProtection').textContent = `${Math.round(totalProtection)}%`;
+                document.getElementById('totalBulletproof').textContent = `${Math.round(totalBulletproof)}%`;
+                document.getElementById('totalSpeed').textContent = `${Math.round(totalSpeed)}%`;
+                document.getElementById('totalWeight').textContent = `${totalWeight.toFixed(1)} кг`;
+                document.getElementById('totalEffectiveHealth').textContent = `${Math.round(totalEffectiveHealth)}%`;
+                document.getElementById('totalStamina').textContent = `${Math.round(totalStamina)}%`;
+                
+                document.getElementById('artifactsPrice').textContent = `${artifactsPrice.toLocaleString()} ₽`;
+                document.getElementById('enchantPrice').textContent = `${enchantPrice.toLocaleString()} ₽`;
+                document.getElementById('containerPrice').textContent = `${containerPrice.toLocaleString()} ₽`;
+                document.getElementById('totalPrice').textContent = `${totalPrice.toLocaleString()} ₽`;
+            }
+            
+            calculateEnchantPrice() {
+                let basePrice = 1000, totalPrice = 0;
+                for (let i = 1; i <= this.enchantLevel; i++) {
+                    totalPrice += Math.round(basePrice * Math.pow(i, 1.5));
+                }
+                return totalPrice;
+            }
+            
+            resetStats() {
+                document.getElementById('totalProtection').textContent = '0%';
+                document.getElementById('totalBulletproof').textContent = '0%';
+                document.getElementById('totalSpeed').textContent = '0%';
+                document.getElementById('totalWeight').textContent = '0 кг';
+                document.getElementById('totalEffectiveHealth').textContent = '100%';
+                document.getElementById('totalStamina').textContent = '0%';
+                document.getElementById('artifactsPrice').textContent = '0 ₽';
+                document.getElementById('enchantPrice').textContent = '0 ₽';
+                document.getElementById('containerPrice').textContent = '0 ₽';
+                document.getElementById('totalPrice').textContent = '0 ₽';
+            }
+            
+            setupModal() {
+                const modal = document.getElementById('artifactModal');
+                const closeBtn = document.querySelector('.close-modal');
+                closeBtn.addEventListener('click', () => modal.style.display = 'none');
+                window.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.style.display = 'none';
+                });
+            }
+            
+            showArtifactDetails(artifact) {
+                const modal = document.getElementById('artifactModal');
+                const content = document.getElementById('modalContent');
+                content.innerHTML = `
+                    <h2 style="font-size: 2rem; margin-bottom: 15px; color: #ffffff;">${artifact.name}</h2>
+                    <span class="artifact-rarity rarity-${artifact.rarity}" style="font-size: 1rem; margin-bottom: 15px; display: inline-block;">${rarityNames[artifact.rarity]}</span>
+                    <p style="color: #b0b0b0; margin-bottom: 20px; line-height: 1.6;">${artifact.description}</p>
+                    <h3 style="margin-bottom: 15px; color: #ffffff;">Характеристики:</h3>
+                    <div class="artifact-stats" style="margin-bottom: 20px;">
+                        <div class="stat-row"><span class="stat-label">Тип:</span><span class="stat-value">${typeNames[artifact.type]}</span></div>
+                        <div class="stat-row"><span class="stat-label">Защита:</span><span class="stat-value">${artifact.stats.protection > 0 ? '+' : ''}${artifact.stats.protection}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Пулезащита:</span><span class="stat-value">${artifact.stats.bulletproof > 0 ? '+' : ''}${artifact.stats.bulletproof}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Скорость:</span><span class="stat-value">${artifact.stats.speed > 0 ? '+' : ''}${artifact.stats.speed}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Вес:</span><span class="stat-value">${artifact.stats.weight} кг</span></div>
+                        <div class="stat-row"><span class="stat-label">Прив. здоровье:</span><span class="stat-value">+${artifact.stats.effectiveHealth}%</span></div>
+                        ${artifact.stats.stamina !== 0 ? `<div class="stat-row"><span class="stat-label">Выносливость:</span><span class="stat-value">${artifact.stats.stamina > 0 ? '+' : ''}${artifact.stats.stamina}%</span></div>` : ''}
+                    </div>
+                    <div class="artifact-price" style="font-size: 1.5rem;">${artifact.price.toLocaleString()} ₽</div>
+                `;
+                modal.style.display = 'block';
+            }
+            
+            saveBuild() {
+                if (!this.selectedContainer) {
+                    alert('Выберите контейнер для сохранения сборки!');
+                    return;
+                }
+                const buildData = {
+                    container: this.selectedContainer,
+                    artifacts: this.selectedArtifacts.filter(a => a),
+                    enchantLevel: this.enchantLevel,
+                    meds: this.selectedMeds,
+                    timestamp: new Date().toISOString()
+                };
+                let savedBuilds = JSON.parse(localStorage.getItem('stalzoneBuilds') || '[]');
+                savedBuilds.push(buildData);
+                localStorage.setItem('stalzoneBuilds', JSON.stringify(savedBuilds));
+                alert('Сборка сохранена! 💾');
+            }
+            
+            exportBuild() {
+                if (!this.selectedContainer) {
+                    alert('Выберите контейнер для экспорта!');
+                    return;
+                }
+                const buildText = `=== STALZONE BUILD ===\n\nКонтейнер: ${this.selectedContainer.name}\nУровень заточки: +${this.enchantLevel}\n\nАртефакты:\n${this.selectedArtifacts.filter(a => a).map(a => `- ${a.name}`).join('\\n') || 'Нет'}\n\nМедикаменты:\n${this.selectedMeds.map(m => `- ${m.name}`).join('\\n') || 'Нет'}\n\nСтоимость: ${document.getElementById('totalPrice').textContent}`;
+                navigator.clipboard.writeText(buildText).then(() => {
+                    alert('Сборка скопирована в буфер обмена! 📋');
+                }).catch(() => {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = buildText;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    alert('Сборка скопирована в буфер обмена! 📋');
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new StalzoneBuilder());
+    </script>
+</body>
+</html>"""
+
+with open('stalzone_single_final.html', 'w', encoding='utf-8') as f:
+    f.write(html_complete_v2)
+
+file_size = len(html_complete_v2.encode('utf-8'))
+print(f"✅ ФИНАЛЬНЫЙ единый HTML файл создан!")
+print(f"📄 Размер файла: {file_size:,} bytes ({file_size / 1024:.2f} KB)")
+print(f"\n📁 Файл: stalzone_single_final.html")
+print("\n✨ НОВЫЕ ВОЗМОЖНОСТИ:")
+print("  • Добавлены характеристики: Пулезащита, Вес, Приведённое здоровье")
+print("  • Фильтр сортировки: по цене (дешевле/дороже), по названию")
+print("  • Обновлённый конструктор с новыми статами")
+
+result = 
+html_complete_v2 = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STALZONE Builder - Конструктор Сборок</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .nav-link {
+            color: #808080;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ffffff, #808080);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+
+        /* ===== GLASS PANEL ===== */
+        .glass-panel {
+            background: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* ===== SECTIONS ===== */
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #ffffff 0%, #b0b0b0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== FILTERS ===== */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input,
+        .filter-select {
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.8);
+            color: #e0e0e0;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-select {
+            cursor: pointer;
+        }
+
+        /* ===== ARTIFACTS GRID ===== */
+        .artifacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .artifact-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .artifact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .artifact-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .artifact-card:hover::before {
+            opacity: 1;
+        }
+
+        .artifact-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .artifact-rarity {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .rarity-common { background: rgba(128, 128, 128, 0.3); color: #c0c0c0; }
+        .rarity-uncommon { background: rgba(100, 150, 100, 0.3); color: #90ee90; }
+        .rarity-rare { background: rgba(100, 100, 200, 0.3); color: #87ceeb; }
+        .rarity-epic { background: rgba(150, 100, 200, 0.3); color: #dda0dd; }
+        .rarity-legendary { background: rgba(200, 150, 50, 0.3); color: #ffd700; }
+
+        .artifact-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .stat-label {
+            color: #808080;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .artifact-price {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #90ee90;
+        }
+
+        /* ===== CONTAINERS GRID ===== */
+        .containers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .container-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .container-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .container-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        /* ===== MEDS GRID ===== */
+        .meds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .med-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .med-card:hover {
+            transform: scale(1.02);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .med-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .med-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            background: rgba(100, 150, 200, 0.2);
+            color: #87ceeb;
+            margin-bottom: 10px;
+        }
+
+        /* ===== BUILDER LAYOUT ===== */
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .builder-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .builder-panel h3,
+        .results-panel h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .build-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.8);
+            color: #e0e0e0;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .artifact-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .slot-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .slot-select {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 20, 20, 0.8);
+            color: #e0e0e0;
+        }
+
+        .enchant-slider {
+            width: 100%;
+            margin: 15px 0;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .enchant-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff, #808080);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .enchant-value {
+            display: block;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 10px;
+        }
+
+        /* ===== STATS DISPLAY ===== */
+        .stats-display {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: rgba(20, 20, 20, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            color: #808080;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* ===== PRICE BREAKDOWN ===== */
+        .price-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: rgba(20, 20, 20, 0.5);
+            border-radius: 10px;
+        }
+
+        .price-item.total {
+            background: rgba(100, 150, 100, 0.2);
+            border: 1px solid rgba(100, 150, 100, 0.3);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary,
+        .btn-secondary {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 100%);
+            color: #0a0a0a;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            max-width: 600px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2rem;
+            color: #808080;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #ffffff;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .nav {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .artifacts-grid,
+            .containers-grid,
+            .meds-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(20, 20, 20, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">⚡ STALZONE BUILDER</h1>
+            <nav class="nav">
+                <a href="#artifacts" class="nav-link active">Артефакты</a>
+                <a href="#containers" class="nav-link">Контейнеры</a>
+                <a href="#meds" class="nav-link">Медикаменты</a>
+                <a href="#build" class="nav-link">Сборка</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Артефакты Section -->
+            <section id="artifacts" class="section active">
+                <h2 class="section-title">🔮 База Артефактов</h2>
+                
+                <!-- Фильтры -->
+                <div class="filters glass-panel">
+                    <input type="text" id="artifactSearch" placeholder="Поиск артефакта..." class="search-input">
+                    
+                    <select id="rarityFilter" class="filter-select">
+                        <option value="all">Все редкости</option>
+                        <option value="common">Обычный</option>
+                        <option value="uncommon">Необычный</option>
+                        <option value="rare">Редкий</option>
+                        <option value="epic">Эпический</option>
+                        <option value="legendary">Легендарный</option>
+                    </select>
+                    
+                    <select id="typeFilter" class="filter-select">
+                        <option value="all">Все типы</option>
+                        <option value="gravitational">Гравитационные</option>
+                        <option value="electrophysical">Электрофизические</option>
+                        <option value="chemical">Химические</option>
+                        <option value="thermal">Термальные</option>
+                    </select>
+                    
+                    <select id="sortFilter" class="filter-select">
+                        <option value="default">Сортировка</option>
+                        <option value="price-asc">Цена: сначала дешевле</option>
+                        <option value="price-desc">Цена: сначала дороже</option>
+                        <option value="name-asc">Название: А-Я</option>
+                        <option value="name-desc">Название: Я-А</option>
+                    </select>
+                </div>
+
+                <!-- Список артефактов -->
+                <div id="artifactsList" class="artifacts-grid"></div>
+            </section>
+
+            <!-- Контейнеры Section -->
+            <section id="containers" class="section">
+                <h2 class="section-title">📦 Контейнеры для Артефактов</h2>
+                <div id="containersList" class="containers-grid"></div>
+            </section>
+
+            <!-- Медикаменты Section -->
+            <section id="meds" class="section">
+                <h2 class="section-title">💊 Медикаменты и Бафы</h2>
+                
+                <div class="filters glass-panel">
+                    <select id="medTypeFilter" class="filter-select">
+                        <option value="all">Все типы</option>
+                        <option value="healing">Лечение</option>
+                        <option value="buff">Бафы</option>
+                        <option value="protection">Защита</option>
+                    </select>
+                </div>
+                
+                <div id="medsList" class="meds-grid"></div>
+            </section>
+
+            <!-- Сборка Section -->
+            <section id="build" class="section">
+                <h2 class="section-title">🛠️ Конструктор Сборки</h2>
+                
+                <div class="builder-layout">
+                    <!-- Левая панель - Выбор компонентов -->
+                    <div class="builder-panel glass-panel">
+                        <h3>Выбор контейнера</h3>
+                        <select id="buildContainer" class="build-select">
+                            <option value="">Выберите контейнер...</option>
+                        </select>
+                        
+                        <h3>Добавить артефакты</h3>
+                        <div id="buildArtifactsSlots" class="artifact-slots"></div>
+                        
+                        <h3>Уровень заточки</h3>
+                        <input type="range" id="enchantLevel" min="0" max="15" value="0" class="enchant-slider">
+                        <span id="enchantValue" class="enchant-value">+0</span>
+                        
+                        <h3>Медикаменты в сборку</h3>
+                        <div id="buildMeds" class="build-meds-list"></div>
+                    </div>
+
+                    <!-- Правая панель - Результаты -->
+                    <div class="results-panel glass-panel">
+                        <h3>📊 Характеристики сборки</h3>
+                        <div id="statsDisplay" class="stats-display">
+                            <div class="stat-item">
+                                <span class="stat-label">Защита:</span>
+                                <span class="stat-value" id="totalProtection">0%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Пулезащита:</span>
+                                <span class="stat-value" id="totalBulletproof">0%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Скорость:</span>
+                                <span class="stat-value" id="totalSpeed">0%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Вес:</span>
+                                <span class="stat-value" id="totalWeight">0 кг</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Приведённое здоровье:</span>
+                                <span class="stat-value" id="totalEffectiveHealth">100%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Выносливость:</span>
+                                <span class="stat-value" id="totalStamina">0%</span>
+                            </div>
+                        </div>
+
+                        <h3>💰 Оценка стоимости</h3>
+                        <div class="price-breakdown">
+                            <div class="price-item">
+                                <span>Артефакты:</span>
+                                <span id="artifactsPrice">0 ₽</span>
+                            </div>
+                            <div class="price-item">
+                                <span>Заточка:</span>
+                                <span id="enchantPrice">0 ₽</span>
+                            </div>
+                            <div class="price-item">
+                                <span>Контейнер:</span>
+                                <span id="containerPrice">0 ₽</span>
+                            </div>
+                            <div class="price-item total">
+                                <span>ИТОГО:</span>
+                                <span id="totalPrice">0 ₽</span>
+                            </div>
+                        </div>
+
+                        <button id="saveBuild" class="btn-primary">💾 Сохранить сборку</button>
+                        <button id="exportBuild" class="btn-secondary">📤 Экспорт</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Модальное окно артефакта -->
+    <div id="artifactModal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-modal">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== БАЗА ДАННЫХ АРТЕФАКТОВ =====
+        const artifactsDB = [
+            { id: 'atom', name: 'Атом', type: 'gravitational', rarity: 'rare', stats: { protection: 15, bulletproof: 8, speed: -3, weight: 0.5, effectiveHealth: 12, stamina: 0 }, price: 45000, description: 'Гравитационный артефакт с высокой защитой' },
+            { id: 'vortex', name: 'Вихрь', type: 'gravitational', rarity: 'epic', stats: { protection: 25, bulletproof: 12, speed: -5, weight: 0.8, effectiveHealth: 18, stamina: 2 }, price: 120000, description: 'Мощный гравитационный артефакт' },
+            { id: 'comb', name: 'Гребешок', type: 'gravitational', rarity: 'uncommon', stats: { protection: 8, bulletproof: 4, speed: -1, weight: 0.3, effectiveHealth: 6, stamina: 0 }, price: 18000, description: 'Базовый гравитационный артефакт' },
+            { id: 'mirror', name: 'Зеркало', type: 'gravitational', rarity: 'legendary', stats: { protection: 35, bulletproof: 18, speed: -7, weight: 1.2, effectiveHealth: 28, stamina: 5 }, price: 350000, description: 'Легендарный гравитационный артефакт' },
+            { id: 'dumbbell', name: 'Гантель', type: 'gravitational', rarity: 'common', stats: { protection: 5, bulletproof: 2, speed: -1, weight: 0.2, effectiveHealth: 4, stamina: 0 }, price: 8000, description: 'Простой гравитационный артефакт' },
+            { id: 'helium', name: 'Гелий', type: 'gravitational', rarity: 'rare', stats: { protection: 12, bulletproof: 6, speed: -2, weight: 0.1, effectiveHealth: 10, stamina: 1 }, price: 38000, description: 'Лёгкий гравитационный артефакт' },
+            { id: 'weight', name: 'Гиря', type: 'gravitational', rarity: 'uncommon', stats: { protection: 10, bulletproof: 5, speed: -2, weight: 0.6, effectiveHealth: 8, stamina: 0 }, price: 22000, description: 'Тяжёлый гравитационный артефакт' },
+            { id: 'gravi', name: 'Грави', type: 'gravitational', rarity: 'epic', stats: { protection: 22, bulletproof: 11, speed: -4, weight: 0.7, effectiveHealth: 16, stamina: 3 }, price: 95000, description: 'Усиленный гравитационный артефакт' },
+            { id: 'battery', name: 'Батарейка', type: 'electrophysical', rarity: 'common', stats: { protection: 3, bulletproof: 1, speed: 0, weight: 0.1, effectiveHealth: 2, stamina: 1 }, price: 6000, description: 'Базовый электроартефакт' },
+            { id: 'spark', name: 'Искра', type: 'electrophysical', rarity: 'uncommon', stats: { protection: 6, bulletproof: 3, speed: 0, weight: 0.2, effectiveHealth: 4, stamina: 2 }, price: 15000, description: 'Электрический артефакт' },
+            { id: 'coil', name: 'Катушка Тесла', type: 'electrophysical', rarity: 'rare', stats: { protection: 10, bulletproof: 5, speed: 0, weight: 0.4, effectiveHealth: 8, stamina: 3 }, price: 42000, description: 'Мощная катушка' },
+            { id: 'transformer', name: 'Трансформатор', type: 'electrophysical', rarity: 'epic', stats: { protection: 18, bulletproof: 9, speed: 0, weight: 0.6, effectiveHealth: 14, stamina: 5 }, price: 88000, description: 'Высоковольтный трансформатор' },
+            { id: 'lighter', name: 'Зажигалка', type: 'electrophysical', rarity: 'common', stats: { protection: 4, bulletproof: 2, speed: 0, weight: 0.1, effectiveHealth: 3, stamina: 1 }, price: 7000, description: 'Маленький электроартефакт' },
+            { id: 'magnet', name: 'Магнит', type: 'electrophysical', rarity: 'rare', stats: { protection: 11, bulletproof: 6, speed: 0, weight: 0.3, effectiveHealth: 9, stamina: 2 }, price: 40000, description: 'Сильный магнит' },
+            { id: 'discharge', name: 'Разряд', type: 'electrophysical', rarity: 'uncommon', stats: { protection: 7, bulletproof: 3, speed: 0, weight: 0.2, effectiveHealth: 5, stamina: 2 }, price: 16000, description: 'Электрический разряд' },
+            { id: 'electric_ball', name: 'Электрический шар', type: 'electrophysical', rarity: 'legendary', stats: { protection: 28, bulletproof: 14, speed: 0, weight: 0.5, effectiveHealth: 22, stamina: 8 }, price: 280000, description: 'Легендарный электрический артефакт' },
+            { id: 'jelly', name: 'Желчь', type: 'chemical', rarity: 'common', stats: { protection: 2, bulletproof: 1, speed: 0, weight: 0.1, effectiveHealth: 3, stamina: 0 }, price: 5000, description: 'Базовый химический артефакт' },
+            { id: 'swamp_rot', name: 'Болотный гнилец', type: 'chemical', rarity: 'uncommon', stats: { protection: 5, bulletproof: 2, speed: 0, weight: 0.2, effectiveHealth: 5, stamina: 0 }, price: 12000, description: 'Химический артефакт из болот' },
+            { id: 'medusa', name: 'Медуза', type: 'chemical', rarity: 'rare', stats: { protection: 9, bulletproof: 4, speed: 0, weight: 0.3, effectiveHealth: 8, stamina: 0 }, price: 35000, description: 'Полезная медуза' },
+            { id: 'proto_medusa', name: 'Протомедуза', type: 'chemical', rarity: 'epic', stats: { protection: 16, bulletproof: 8, speed: 0, weight: 0.5, effectiveHealth: 14, stamina: 0 }, price: 75000, description: 'Усиленная медуза' },
+            { id: 'dark_medusa', name: 'Тёмная медуза', type: 'chemical', rarity: 'legendary', stats: { protection: 24, bulletproof: 12, speed: 0, weight: 0.7, effectiveHealth: 20, stamina: 0 }, price: 220000, description: 'Легендарная тёмная медуза' },
+            { id: 'crystal', name: 'Красный кристалл', type: 'chemical', rarity: 'rare', stats: { protection: 8, bulletproof: 4, speed: 0, weight: 0.3, effectiveHealth: 7, stamina: 0 }, price: 32000, description: 'Красивый кристалл' },
+            { id: 'acid_crystal', name: 'Кислотный кристалл', type: 'chemical', rarity: 'epic', stats: { protection: 14, bulletproof: 7, speed: 0, weight: 0.4, effectiveHealth: 12, stamina: 0 }, price: 68000, description: 'Опасный кислотный кристалл' },
+            { id: 'dark_crystal', name: 'Тёмный кристалл', type: 'chemical', rarity: 'legendary', stats: { protection: 20, bulletproof: 10, speed: 0, weight: 0.6, effectiveHealth: 18, stamina: 0 }, price: 190000, description: 'Загадочный тёмный кристалл' },
+            { id: 'firebird', name: 'Жар-птица', type: 'thermal', rarity: 'epic', stats: { protection: 20, bulletproof: 10, speed: 3, weight: 0.4, effectiveHealth: 15, stamina: 0 }, price: 92000, description: 'Горячий артефакт' },
+            { id: 'eye_of_storm', name: 'Глаз бури', type: 'thermal', rarity: 'rare', stats: { protection: 13, bulletproof: 6, speed: 2, weight: 0.3, effectiveHealth: 10, stamina: 0 }, price: 44000, description: 'Артефакт из центра бури' },
+            { id: 'sun', name: 'Солнце', type: 'thermal', rarity: 'legendary', stats: { protection: 30, bulletproof: 15, speed: 5, weight: 0.8, effectiveHealth: 25, stamina: 0 }, price: 310000, description: 'Яркое солнце' },
+            { id: 'fahrenheit', name: 'Фаренгейт', type: 'thermal', rarity: 'uncommon', stats: { protection: 7, bulletproof: 3, speed: 1, weight: 0.2, effectiveHealth: 5, stamina: 0 }, price: 14000, description: 'Тепловой артефакт' },
+            { id: 'ice_hedgehog', name: 'Ледяной ежик', type: 'thermal', rarity: 'rare', stats: { protection: 11, bulletproof: 5, speed: 2, weight: 0.3, effectiveHealth: 9, stamina: 0 }, price: 39000, description: 'Холодный ёжик' },
+            { id: 'steel_hedgehog', name: 'Стальной ежик', type: 'thermal', rarity: 'uncommon', stats: { protection: 8, bulletproof: 4, speed: 1, weight: 0.4, effectiveHealth: 6, stamina: 0 }, price: 17000, description: 'Прочный ёжик' },
+            { id: 'hedgehog', name: 'Ёжик', type: 'thermal', rarity: 'common', stats: { protection: 4, bulletproof: 2, speed: 1, weight: 0.2, effectiveHealth: 3, stamina: 0 }, price: 9000, description: 'Обычный ёжик' },
+            { id: 'night_star', name: 'Ночная звезда', type: 'electrophysical', rarity: 'legendary', stats: { protection: 26, bulletproof: 13, speed: 0, weight: 0.4, effectiveHealth: 20, stamina: 6 }, price: 260000, description: 'Сияющая ночная звезда' },
+            { id: 'amber', name: 'Янтарник', type: 'chemical', rarity: 'rare', stats: { protection: 10, bulletproof: 5, speed: 0, weight: 0.2, effectiveHealth: 8, stamina: 0 }, price: 36000, description: 'Древний янтарь' },
+            { id: 'shell', name: 'Скорлупа', type: 'gravitational', rarity: 'uncommon', stats: { protection: 9, bulletproof: 5, speed: -1, weight: 0.3, effectiveHealth: 7, stamina: 0 }, price: 19000, description: 'Прочная скорлупа' },
+            { id: 'spiral', name: 'Спираль', type: 'electrophysical', rarity: 'rare', stats: { protection: 12, bulletproof: 6, speed: 0, weight: 0.3, effectiveHealth: 10, stamina: 3 }, price: 41000, description: 'Энергетическая спираль' },
+            { id: 'rose', name: 'Роза', type: 'chemical', rarity: 'epic', stats: { protection: 17, bulletproof: 8, speed: 0, weight: 0.4, effectiveHealth: 15, stamina: 0 }, price: 82000, description: 'Красивая роза' }
+        ];
+
+        // ===== БАЗА ДАННЫХ КОНТЕЙНЕРОВ =====
+        const containersDB = [
+            { id: 'kzs1', name: 'Контейнер «КЗС-1»', category: 'compact', rank: 'novice', slots: 2, efficiency: 85, protection: 75, bulletproof: 40, weight: 2.5, price: 15000 },
+            { id: 'kzs1u', name: 'Контейнер «КЗС-1у»', category: 'compact', rank: 'stalker', slots: 2, efficiency: 90, protection: 80, bulletproof: 45, weight: 2.3, price: 28000 },
+            { id: 'kzs2', name: 'Контейнер «КЗС-2»', category: 'compact', rank: 'novice', slots: 2, efficiency: 87, protection: 77, bulletproof: 42, weight: 2.6, price: 18000 },
+            { id: 'kzs2u', name: 'Контейнер «КЗС-2у»', category: 'compact', rank: 'stalker', slots: 2, efficiency: 92, protection: 82, bulletproof: 47, weight: 2.4, price: 32000 },
+            { id: 'kzsm', name: 'Контейнер «КЗС-М»', category: 'compact', rank: 'veteran', slots: 3, efficiency: 95, protection: 85, bulletproof: 50, weight: 2.8, price: 55000 },
+            { id: 'kzsmu', name: 'Контейнер «КЗС-МУ»', category: 'compact', rank: 'master', slots: 3, efficiency: 98, protection: 88, bulletproof: 52, weight: 2.6, price: 85000 },
+            { id: 'ksm', name: 'Контейнер «КСМ»', category: 'compact', rank: 'veteran', slots: 3, efficiency: 94, protection: 84, bulletproof: 49, weight: 2.7, price: 52000 },
+            { id: 'cocoon', name: 'Контейнер «Кокон»', category: 'standard', rank: 'stalker', slots: 3, efficiency: 100, protection: 89.5, bulletproof: 55, weight: 3.2, price: 45000 },
+            { id: 'cocoon_u', name: 'Контейнер «Кокон-У»', category: 'standard', rank: 'veteran', slots: 3, efficiency: 105, protection: 92, bulletproof: 58, weight: 3.0, price: 72000 },
+            { id: 'sota', name: 'Контейнер «Сота»', category: 'standard', rank: 'stalker', slots: 4, efficiency: 95, protection: 85, bulletproof: 52, weight: 3.5, price: 48000 },
+            { id: 'fridge', name: 'Контейнер «Холодильник»', category: 'standard', rank: 'veteran', slots: 4, efficiency: 100, protection: 88, bulletproof: 55, weight: 3.8, price: 68000 },
+            { id: 'hunter', name: 'Контейнер «Добытчик»', category: 'standard', rank: 'master', slots: 4, efficiency: 108, protection: 90, bulletproof: 57, weight: 3.6, price: 95000 },
+            { id: 'sota_u', name: 'Контейнер «Сота-У»', category: 'standard', rank: 'veteran', slots: 4, efficiency: 102, protection: 87, bulletproof: 54, weight: 3.4, price: 75000 },
+            { id: 'hive', name: 'Контейнер «Улей»', category: 'standard', rank: 'master', slots: 5, efficiency: 110, protection: 92, bulletproof: 60, weight: 4.0, price: 120000 },
+            { id: 'apiary', name: 'Контейнер «Пасека»', category: 'standard', rank: 'legendary', slots: 5, efficiency: 115, protection: 95, bulletproof: 63, weight: 3.8, price: 180000 },
+            { id: 'den4', name: 'Контейнер «Берлога-4»', category: 'spacious', rank: 'stalker', slots: 4, efficiency: 90, protection: 82, bulletproof: 50, weight: 4.2, price: 42000 },
+            { id: 'den4u', name: 'Контейнер «Берлога-4у»', category: 'spacious', rank: 'veteran', slots: 4, efficiency: 95, protection: 86, bulletproof: 53, weight: 4.0, price: 65000 },
+            { id: 'den5', name: 'Контейнер «Берлога-5»', category: 'spacious', rank: 'veteran', slots: 5, efficiency: 92, protection: 84, bulletproof: 52, weight: 4.5, price: 78000 },
+            { id: 'holodok', name: 'Контейнер «Холодок»', category: 'spacious', rank: 'master', slots: 5, efficiency: 98, protection: 88, bulletproof: 56, weight: 4.3, price: 105000 },
+            { id: 'kolotun', name: 'Контейнер «Колотун»', category: 'spacious', rank: 'master', slots: 5, efficiency: 96, protection: 87, bulletproof: 55, weight: 4.4, price: 98000 },
+            { id: 'den5u', name: 'Контейнер «Берлога-5У»', category: 'spacious', rank: 'master', slots: 5, efficiency: 100, protection: 90, bulletproof: 58, weight: 4.2, price: 115000 },
+            { id: 'den6', name: 'Контейнер «Берлога-6»', category: 'spacious', rank: 'master', slots: 6, efficiency: 94, protection: 86, bulletproof: 54, weight: 4.8, price: 135000 },
+            { id: 'artic_safe', name: 'ZIVCAS ArticSafe-6', category: 'spacious', rank: 'legendary', slots: 6, efficiency: 105, protection: 92, bulletproof: 62, weight: 4.5, price: 195000 },
+            { id: 'overton', name: 'Контейнер «Овертон»', category: 'spacious', rank: 'legendary', slots: 6, efficiency: 110, protection: 94, bulletproof: 64, weight: 4.6, price: 210000 },
+            { id: 'dubak', name: 'Контейнер «Дубак»', category: 'spacious', rank: 'master', slots: 6, efficiency: 97, protection: 89, bulletproof: 57, weight: 4.7, price: 125000 },
+            { id: 'krab6', name: 'Контейнер «КРАБ-6»', category: 'spacious', rank: 'master', slots: 6, efficiency: 99, protection: 91, bulletproof: 59, weight: 4.5, price: 142000 },
+            { id: 'den6u', name: 'Контейнер «Берлога-6у»', category: 'spacious', rank: 'legendary', slots: 6, efficiency: 102, protection: 93, bulletproof: 61, weight: 4.4, price: 165000 },
+            { id: 'bidon', name: 'Контейнер «Бидон»', category: 'bulky', rank: 'stalker', slots: 5, efficiency: 75, protection: 70, bulletproof: 45, weight: 5.5, price: 35000 },
+            { id: 'bidon_u', name: 'Контейнер «Бидон-У»', category: 'bulky', rank: 'veteran', slots: 5, efficiency: 80, protection: 75, bulletproof: 48, weight: 5.2, price: 58000 },
+            { id: 'kega', name: 'Контейнер «Кега»', category: 'bulky', rank: 'veteran', slots: 6, efficiency: 78, protection: 73, bulletproof: 47, weight: 5.8, price: 62000 },
+            { id: 'kega_ue', name: 'Контейнер «Кега-УЭ»', category: 'bulky', rank: 'master', slots: 6, efficiency: 85, protection: 78, bulletproof: 50, weight: 5.5, price: 88000 },
+            { id: 'bochonok', name: 'Контейнер «Бочонок»', category: 'bulky', rank: 'master', slots: 7, efficiency: 82, protection: 76, bulletproof: 49, weight: 6.2, price: 105000 },
+            { id: 'vyazanka', name: 'Контейнер «Вязанка»', category: 'bulky', rank: 'legendary', slots: 7, efficiency: 88, protection: 80, bulletproof: 52, weight: 6.0, price: 155000 },
+            { id: 'iu2', name: 'Контейнер «ИУ-2»', category: 'special', rank: 'legendary', slots: 4, efficiency: 126, protection: 96, bulletproof: 65, weight: 3.5, price: 250000 },
+            { id: 'faraday', name: 'Контейнер «Фарадей»', category: 'special', rank: 'legendary', slots: 5, efficiency: 126, protection: 98, bulletproof: 68, weight: 3.8, price: 280000 }
+        ];
+
+        // ===== БАЗА ДАННЫХ МЕДИКАМЕНТОВ =====
+        const medsDB = [
+            { id: 'bandage', name: 'Бинт', type: 'healing', effect: 'Восстанавливает 30 HP', duration: 0, price: 500 },
+            { id: 'first_aid', name: 'Аптечка первой помощи', type: 'healing', effect: 'Восстанавливает 60 HP', duration: 0, price: 1200 },
+            { id: 'medkit', name: 'Медкомплект', type: 'healing', effect: 'Восстанавливает 100 HP', duration: 0, price: 2500 },
+            { id: 'surgical_kit', name: 'Хирургический набор', type: 'healing', effect: 'Восстанавливает 150 HP', duration: 0, price: 4500 },
+            { id: 'tourniquet', name: 'Жгут', type: 'protection', effect: 'Останавливает кровотечение', duration: 300, price: 800 },
+            { id: 'hemostat', name: 'Кровоостанавливающее', type: 'protection', effect: 'Предотвращает кровотечение на 5 мин', duration: 300, price: 1500 },
+            { id: 'antirad', name: 'Антирад', type: 'protection', effect: 'Снимает радиацию', duration: 0, price: 1000 },
+            { id: 'rad_protect', name: 'Защита от радиации', type: 'protection', effect: 'Защита от радиации на 10 мин', duration: 600, price: 3000 },
+            { id: 'psi_block', name: 'Блокатор пси', type: 'protection', effect: 'Защита от пси-излучения на 8 мин', duration: 480, price: 2800 },
+            { id: 'psi_cure', name: 'Лекарство от пси', type: 'healing', effect: 'Снимает пси-воздействие', duration: 0, price: 1800 },
+            { id: 'energy_drink', name: 'Энергетик', type: 'buff', effect: '+20% выносливости на 5 мин', duration: 300, statBonus: { stamina: 20 }, price: 1500 },
+            { id: 'stimulant', name: 'Стимулятор', type: 'buff', effect: '+35% выносливости на 8 мин', duration: 480, statBonus: { stamina: 35 }, price: 3500 },
+            { id: 'strength_potion', name: 'Зелье силы', type: 'buff', effect: '+25% урона на 6 мин', duration: 360, statBonus: { damage: 25 }, price: 4000 },
+            { id: 'berserk', name: 'Берсерк', type: 'buff', effect: '+50% урона на 3 мин', duration: 180, statBonus: { damage: 50 }, price: 7500 },
+            { id: 'speed_booster', name: 'Ускоритель', type: 'buff', effect: '+30% скорости на 5 мин', duration: 300, statBonus: { speed: 30 }, price: 3200 },
+            { id: 'adrenaline', name: 'Адреналин', type: 'buff', effect: '+45% скорости на 4 мин', duration: 240, statBonus: { speed: 45 }, price: 5500 },
+            { id: 'bio_protection', name: 'Защита от биозаражения', type: 'protection', effect: 'Защита от биоугроз на 10 мин', duration: 600, price: 2200 },
+            { id: 'temp_resist', name: 'Сопротивление температуре', type: 'protection', effect: 'Защита от экстремальных температур на 8 мин', duration: 480, price: 2600 },
+            { id: 'cold_resist', name: 'Сопротивление холоду', type: 'protection', effect: 'Защита от холода на 10 мин', duration: 600, price: 2400 },
+            { id: 'mega_buff', name: 'Мега-усилитель', type: 'buff', effect: '+40% ко всем характеристикам на 5 мин', duration: 300, statBonus: { stamina: 40, speed: 40, damage: 40, health: 40 }, price: 12000 },
+            { id: 'god_mode', name: 'Режим бога', type: 'buff', effect: '+60% ко всем характеристикам на 3 мин', duration: 180, statBonus: { stamina: 60, speed: 60, damage: 60, health: 60 }, price: 18000 }
+        ];
+
+        const rarityNames = { common: 'Обычный', uncommon: 'Необычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+        const typeNames = { gravitational: 'Гравитационный', electrophysical: 'Электрофизический', chemical: 'Химический', thermal: 'Термальный' };
+
+        // ===== ОСНОВНОЕ ПРИЛОЖЕНИЕ =====
+        class StalzoneBuilder {
+            constructor() {
+                this.currentSection = 'artifacts';
+                this.selectedContainer = null;
+                this.selectedArtifacts = [];
+                this.enchantLevel = 0;
+                this.selectedMeds = [];
+                this.init();
+            }
+            
+            init() {
+                this.setupNavigation();
+                this.renderArtifacts();
+                this.renderContainers();
+                this.renderMeds();
+                this.setupFilters();
+                this.setupBuilder();
+                this.setupModal();
+            }
+            
+            setupNavigation() {
+                const navLinks = document.querySelectorAll('.nav-link');
+                const sections = document.querySelectorAll('.section');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                        sections.forEach(s => s.classList.remove('active'));
+                        const targetId = link.getAttribute('href').substring(1);
+                        document.getElementById(targetId).classList.add('active');
+                        this.currentSection = targetId;
+                    });
+                });
+            }
+            
+            renderArtifacts(filteredArtifacts = artifactsDB) {
+                const container = document.getElementById('artifactsList');
+                container.innerHTML = '';
+                filteredArtifacts.forEach(artifact => {
+                    const card = this.createArtifactCard(artifact);
+                    container.appendChild(card);
+                });
+            }
+            
+            createArtifactCard(artifact) {
+                const card = document.createElement('div');
+                card.className = 'artifact-card glass-panel';
+                card.onclick = () => this.showArtifactDetails(artifact);
+                card.innerHTML = `
+                    <div class="artifact-name">${artifact.name}</div>
+                    <span class="artifact-rarity rarity-${artifact.rarity}">${rarityNames[artifact.rarity]}</span>
+                    <div style="color: #808080; font-size: 0.9rem; margin-bottom: 10px;">${typeNames[artifact.type]}</div>
+                    <div class="artifact-stats">
+                        <div class="stat-row"><span class="stat-label">Защита:</span><span class="stat-value">${artifact.stats.protection > 0 ? '+' : ''}${artifact.stats.protection}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Пулезащита:</span><span class="stat-value">${artifact.stats.bulletproof > 0 ? '+' : ''}${artifact.stats.bulletproof}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Скорость:</span><span class="stat-value">${artifact.stats.speed > 0 ? '+' : ''}${artifact.stats.speed}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Вес:</span><span class="stat-value">${artifact.stats.weight} кг</span></div>
+                        <div class="stat-row"><span class="stat-label">Прив. здоровье:</span><span class="stat-value">+${artifact.stats.effectiveHealth}%</span></div>
+                        ${artifact.stats.stamina !== 0 ? `<div class="stat-row"><span class="stat-label">Выносливость:</span><span class="stat-value">${artifact.stats.stamina > 0 ? '+' : ''}${artifact.stats.stamina}%</span></div>` : ''}
+                    </div>
+                    <div class="artifact-price">${artifact.price.toLocaleString()} ₽</div>
+                `;
+                return card;
+            }
+            
+            renderContainers() {
+                const container = document.getElementById('containersList');
+                containersDB.forEach(cont => {
+                    const card = document.createElement('div');
+                    card.className = 'container-card glass-panel';
+                    card.innerHTML = `
+                        <div class="container-name">${cont.name}</div>
+                        <div style="color: #808080; font-size: 0.9rem;">Категория: ${this.getCategoryName(cont.category)}</div>
+                        <div class="container-info">
+                            <div class="stat-row"><span class="stat-label">Слоты:</span><span class="stat-value">${cont.slots}</span></div>
+                            <div class="stat-row"><span class="stat-label">Эффективность:</span><span class="stat-value">${cont.efficiency}%</span></div>
+                            <div class="stat-row"><span class="stat-label">Защита:</span><span class="stat-value">${cont.protection}%</span></div>
+                            <div class="stat-row"><span class="stat-label">Пулезащита:</span><span class="stat-value">${cont.bulletproof}%</span></div>
+                            <div class="stat-row"><span class="stat-label">Вес:</span><span class="stat-value">${cont.weight} кг</span></div>
+                            <div class="artifact-price">${cont.price.toLocaleString()} ₽</div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            
+            getCategoryName(category) {
+                const names = { compact: 'Компактный', standard: 'Стандартный', spacious: 'Вместительный', bulky: 'Громоздкий', special: 'Особенный' };
+                return names[category] || category;
+            }
+            
+            renderMeds(filteredMeds = medsDB) {
+                const container = document.getElementById('medsList');
+                container.innerHTML = '';
+                filteredMeds.forEach(med => {
+                    const card = document.createElement('div');
+                    card.className = 'med-card glass-panel';
+                    card.innerHTML = `
+                        <div class="med-name">${med.name}</div>
+                        <span class="med-type">${this.getMedTypeName(med.type)}</span>
+                        <div style="margin-top: 10px; color: #b0b0b0; font-size: 0.95rem;">${med.effect}</div>
+                        ${med.duration > 0 ? `<div style="margin-top: 5px; color: #808080; font-size: 0.85rem;">Длительность: ${Math.floor(med.duration / 60)} мин</div>` : ''}
+                        <div class="artifact-price" style="margin-top: 10px;">${med.price.toLocaleString()} ₽</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            
+            getMedTypeName(type) {
+                const names = { healing: 'Лечение', buff: 'Бафф', protection: 'Защита' };
+                return names[type] || type;
+            }
+            
+            setupFilters() {
+                document.getElementById('artifactSearch').addEventListener('input', () => this.filterAndSortArtifacts());
+                document.getElementById('rarityFilter').addEventListener('change', () => this.filterAndSortArtifacts());
+                document.getElementById('typeFilter').addEventListener('change', () => this.filterAndSortArtifacts());
+                document.getElementById('sortFilter').addEventListener('change', () => this.filterAndSortArtifacts());
+                document.getElementById('medTypeFilter').addEventListener('change', () => this.filterMeds());
+            }
+            
+            filterAndSortArtifacts() {
+                const searchTerm = document.getElementById('artifactSearch').value.toLowerCase();
+                const rarityValue = document.getElementById('rarityFilter').value;
+                const typeValue = document.getElementById('typeFilter').value;
+                const sortValue = document.getElementById('sortFilter').value;
+                
+                let filtered = artifactsDB.filter(artifact => {
+                    const matchesSearch = artifact.name.toLowerCase().includes(searchTerm);
+                    const matchesRarity = rarityValue === 'all' || artifact.rarity === rarityValue;
+                    const matchesType = typeValue === 'all' || artifact.type === typeValue;
+                    return matchesSearch && matchesRarity && matchesType;
+                });
+                
+                // Сортировка
+                if (sortValue === 'price-asc') {
+                    filtered.sort((a, b) => a.price - b.price);
+                } else if (sortValue === 'price-desc') {
+                    filtered.sort((a, b) => b.price - a.price);
+                } else if (sortValue === 'name-asc') {
+                    filtered.sort((a, b) => a.name.localeCompare(b.name));
+                } else if (sortValue === 'name-desc') {
+                    filtered.sort((a, b) => b.name.localeCompare(a.name));
+                }
+                
+                this.renderArtifacts(filtered);
+            }
+            
+            filterMeds() {
+                const typeValue = document.getElementById('medTypeFilter').value;
+                let filtered = medsDB;
+                if (typeValue !== 'all') filtered = medsDB.filter(med => med.type === typeValue);
+                this.renderMeds(filtered);
+            }
+            
+            setupBuilder() {
+                const containerSelect = document.getElementById('buildContainer');
+                containersDB.forEach(cont => {
+                    const option = document.createElement('option');
+                    option.value = cont.id;
+                    option.textContent = `${cont.name} (${cont.slots} слота)`;
+                    containerSelect.appendChild(option);
+                });
+                containerSelect.addEventListener('change', (e) => {
+                    this.selectedContainer = containersDB.find(c => c.id === e.target.value);
+                    this.updateArtifactSlots();
+                    this.calculateBuild();
+                });
+                document.getElementById('enchantLevel').addEventListener('input', (e) => {
+                    this.enchantLevel = parseInt(e.target.value);
+                    document.getElementById('enchantValue').textContent = `+${this.enchantLevel}`;
+                    this.calculateBuild();
+                });
+                document.getElementById('saveBuild').addEventListener('click', () => this.saveBuild());
+                document.getElementById('exportBuild').addEventListener('click', () => this.exportBuild());
+            }
+            
+            updateArtifactSlots() {
+                const slotsContainer = document.getElementById('buildArtifactsSlots');
+                slotsContainer.innerHTML = '';
+                if (!this.selectedContainer) return;
+                for (let i = 0; i < this.selectedContainer.slots; i++) {
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = 'slot-item';
+                    const select = document.createElement('select');
+                    select.className = 'slot-select';
+                    select.dataset.slot = i;
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.textContent = 'Выберите артефакт...';
+                    select.appendChild(defaultOption);
+                    artifactsDB.forEach(artifact => {
+                        const option = document.createElement('option');
+                        option.value = artifact.id;
+                        option.textContent = artifact.name;
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', (e) => {
+                        const artifactId = e.target.value;
+                        this.selectedArtifacts[i] = artifactId ? artifactsDB.find(a => a.id === artifactId) : null;
+                        this.calculateBuild();
+                    });
+                    slotDiv.appendChild(select);
+                    slotsContainer.appendChild(slotDiv);
+                }
+                this.renderBuildMeds();
+            }
+            
+            renderBuildMeds() {
+                const medsContainer = document.getElementById('buildMeds');
+                medsContainer.innerHTML = '';
+                medsDB.forEach(med => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 5px; background: rgba(20, 20, 20, 0.5); border-radius: 10px; cursor: pointer; transition: all 0.3s ease;';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `med_${med.id}`;
+                    checkbox.style.cssText = 'width: 18px; height: 18px; cursor: pointer;';
+                    const label = document.createElement('label');
+                    label.htmlFor = `med_${med.id}`;
+                    label.textContent = `${med.name} - ${med.price.toLocaleString()} ₽`;
+                    label.style.cssText = 'flex: 1; cursor: pointer;';
+                    checkbox.addEventListener('change', () => {
+                        if (checkbox.checked) {
+                            this.selectedMeds.push(med);
+                        } else {
+                            this.selectedMeds = this.selectedMeds.filter(m => m.id !== med.id);
+                        }
+                        this.calculateBuild();
+                    });
+                    div.appendChild(checkbox);
+                    div.appendChild(label);
+                    medsContainer.appendChild(div);
+                });
+            }
+            
+            calculateBuild() {
+                if (!this.selectedContainer) {
+                    this.resetStats();
+                    return;
+                }
+                let totalProtection = this.selectedContainer.protection;
+                let totalBulletproof = this.selectedContainer.bulletproof;
+                let totalEfficiency = this.selectedContainer.efficiency;
+                let totalSpeed = 0, totalStamina = 0, totalEffectiveHealth = 100;
+                let totalWeight = this.selectedContainer.weight;
+                let artifactsPrice = 0;
+                
+                this.selectedArtifacts.forEach(artifact => {
+                    if (artifact) {
+                        totalProtection += artifact.stats.protection;
+                        totalBulletproof += artifact.stats.bulletproof;
+                        totalEfficiency += artifact.stats.efficiency;
+                        totalSpeed += artifact.stats.speed;
+                        totalStamina += artifact.stats.stamina;
+                        totalEffectiveHealth += artifact.stats.effectiveHealth;
+                        totalWeight += artifact.stats.weight;
+                        artifactsPrice += artifact.price;
+                    }
+                });
+                
+                const efficiencyMultiplier = totalEfficiency / 100;
+                totalProtection *= efficiencyMultiplier;
+                totalBulletproof *= efficiencyMultiplier;
+                totalSpeed *= efficiencyMultiplier;
+                totalStamina *= efficiencyMultiplier;
+                totalEffectiveHealth *= efficiencyMultiplier;
+                
+                const enchantBonus = this.enchantLevel * 2;
+                totalProtection += enchantBonus;
+                totalBulletproof += enchantBonus;
+                totalEfficiency += this.enchantLevel;
+                
+                this.selectedMeds.forEach(med => {
+                    if (med.statBonus) {
+                        if (med.statBonus.stamina) totalStamina += med.statBonus.stamina;
+                        if (med.statBonus.speed) totalSpeed += med.statBonus.speed;
+                        if (med.statBonus.health) totalEffectiveHealth += med.statBonus.health;
+                    }
+                });
+                
+                const enchantPrice = this.calculateEnchantPrice();
+                const containerPrice = this.selectedContainer.price;
+                const medsPrice = this.selectedMeds.reduce((sum, med) => sum + med.price, 0);
+                const totalPrice = artifactsPrice + enchantPrice + containerPrice + medsPrice;
+                
+                document.getElementById('totalProtection').textContent = `${Math.round(totalProtection)}%`;
+                document.getElementById('totalBulletproof').textContent = `${Math.round(totalBulletproof)}%`;
+                document.getElementById('totalSpeed').textContent = `${Math.round(totalSpeed)}%`;
+                document.getElementById('totalWeight').textContent = `${totalWeight.toFixed(1)} кг`;
+                document.getElementById('totalEffectiveHealth').textContent = `${Math.round(totalEffectiveHealth)}%`;
+                document.getElementById('totalStamina').textContent = `${Math.round(totalStamina)}%`;
+                
+                document.getElementById('artifactsPrice').textContent = `${artifactsPrice.toLocaleString()} ₽`;
+                document.getElementById('enchantPrice').textContent = `${enchantPrice.toLocaleString()} ₽`;
+                document.getElementById('containerPrice').textContent = `${containerPrice.toLocaleString()} ₽`;
+                document.getElementById('totalPrice').textContent = `${totalPrice.toLocaleString()} ₽`;
+            }
+            
+            calculateEnchantPrice() {
+                let basePrice = 1000, totalPrice = 0;
+                for (let i = 1; i <= this.enchantLevel; i++) {
+                    totalPrice += Math.round(basePrice * Math.pow(i, 1.5));
+                }
+                return totalPrice;
+            }
+            
+            resetStats() {
+                document.getElementById('totalProtection').textContent = '0%';
+                document.getElementById('totalBulletproof').textContent = '0%';
+                document.getElementById('totalSpeed').textContent = '0%';
+                document.getElementById('totalWeight').textContent = '0 кг';
+                document.getElementById('totalEffectiveHealth').textContent = '100%';
+                document.getElementById('totalStamina').textContent = '0%';
+                document.getElementById('artifactsPrice').textContent = '0 ₽';
+                document.getElementById('enchantPrice').textContent = '0 ₽';
+                document.getElementById('containerPrice').textContent = '0 ₽';
+                document.getElementById('totalPrice').textContent = '0 ₽';
+            }
+            
+            setupModal() {
+                const modal = document.getElementById('artifactModal');
+                const closeBtn = document.querySelector('.close-modal');
+                closeBtn.addEventListener('click', () => modal.style.display = 'none');
+                window.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.style.display = 'none';
+                });
+            }
+            
+            showArtifactDetails(artifact) {
+                const modal = document.getElementById('artifactModal');
+                const content = document.getElementById('modalContent');
+                content.innerHTML = `
+                    <h2 style="font-size: 2rem; margin-bottom: 15px; color: #ffffff;">${artifact.name}</h2>
+                    <span class="artifact-rarity rarity-${artifact.rarity}" style="font-size: 1rem; margin-bottom: 15px; display: inline-block;">${rarityNames[artifact.rarity]}</span>
+                    <p style="color: #b0b0b0; margin-bottom: 20px; line-height: 1.6;">${artifact.description}</p>
+                    <h3 style="margin-bottom: 15px; color: #ffffff;">Характеристики:</h3>
+                    <div class="artifact-stats" style="margin-bottom: 20px;">
+                        <div class="stat-row"><span class="stat-label">Тип:</span><span class="stat-value">${typeNames[artifact.type]}</span></div>
+                        <div class="stat-row"><span class="stat-label">Защита:</span><span class="stat-value">${artifact.stats.protection > 0 ? '+' : ''}${artifact.stats.protection}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Пулезащита:</span><span class="stat-value">${artifact.stats.bulletproof > 0 ? '+' : ''}${artifact.stats.bulletproof}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Скорость:</span><span class="stat-value">${artifact.stats.speed > 0 ? '+' : ''}${artifact.stats.speed}%</span></div>
+                        <div class="stat-row"><span class="stat-label">Вес:</span><span class="stat-value">${artifact.stats.weight} кг</span></div>
+                        <div class="stat-row"><span class="stat-label">Прив. здоровье:</span><span class="stat-value">+${artifact.stats.effectiveHealth}%</span></div>
+                        ${artifact.stats.stamina !== 0 ? `<div class="stat-row"><span class="stat-label">Выносливость:</span><span class="stat-value">${artifact.stats.stamina > 0 ? '+' : ''}${artifact.stats.stamina}%</span></div>` : ''}
+                    </div>
+                    <div class="artifact-price" style="font-size: 1.5rem;">${artifact.price.toLocaleString()} ₽</div>
+                `;
+                modal.style.display = 'block';
+            }
+            
+            saveBuild() {
+                if (!this.selectedContainer) {
+                    alert('Выберите контейнер для сохранения сборки!');
+                    return;
+                }
+                const buildData = {
+                    container: this.selectedContainer,
+                    artifacts: this.selectedArtifacts.filter(a => a),
+                    enchantLevel: this.enchantLevel,
+                    meds: this.selectedMeds,
+                    timestamp: new Date().toISOString()
+                };
+                let savedBuilds = JSON.parse(localStorage.getItem('stalzoneBuilds') || '[]');
+                savedBuilds.push(buildData);
+                localStorage.setItem('stalzoneBuilds', JSON.stringify(savedBuilds));
+                alert('Сборка сохранена! 💾');
+            }
+            
+            exportBuild() {
+                if (!this.selectedContainer) {
+                    alert('Выберите контейнер для экспорта!');
+                    return;
+                }
+                const buildText = `=== STALZONE BUILD ===\n\nКонтейнер: ${this.selectedContainer.name}\nУровень заточки: +${this.enchantLevel}\n\nАртефакты:\n${this.selectedArtifacts.filter(a => a).map(a => `- ${a.name}`).join('\\n') || 'Нет'}\n\nМедикаменты:\n${this.selectedMeds.map(m => `- ${m.name}`).join('\\n') || 'Нет'}\n\nСтоимость: ${document.getElementById('totalPrice').textContent}`;
+                navigator.clipboard.writeText(buildText).then(() => {
+                    alert('Сборка скопирована в буфер обмена! 📋');
+                }).catch(() => {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = buildText;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    alert('Сборка скопирована в буфер обмена! 📋');
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new StalzoneBuilder());
+    </script>
+</body>
+</html>"""
+
+with open('stalzone_single_final.html', 'w', encoding='utf-8') as f:
+    f.write(html_complete_v2)
+
+file_size = len(html_complete_v2.encode('utf-8'))
+print(f"✅ ФИНАЛЬНЫЙ единый HTML файл создан!")
+print(f"📄 Размер файла: {file_size:,} bytes ({file_size / 1024:.2f} KB)")
+print(f"\n📁 Файл: stalzone_single_final.html")
+print("\n✨ НОВЫЕ ВОЗМОЖНОСТИ:")
+print("  • Добавлены характеристики: Пулезащита, Вес, Приведённое здоровье")
+print("  • Фильтр сортировки: по цене (дешевле/дороже), по названию")
+print("  • Обновлённый конструктор с новыми статами")
+
+
+#Return
+✅ ФИНАЛЬНЫЙ единый HTML файл создан!
+📄 Размер файла: 70,351 bytes (68.70 KB)
+
+📁 Файл: stalzone_single_final.html
+
+✨ НОВЫЕ ВОЗМОЖНОСТИ:
+  • Добавлены характеристики: Пулезащита, Вес, Приведённое здоровье
+  • Фильтр сортировки: по цене (дешевле/дороже), по названию
+  • Обновлённый конструктор с новыми статами
